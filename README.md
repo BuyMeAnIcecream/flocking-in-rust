@@ -2,6 +2,8 @@
 
 A client-server implementation of flocking behavior using Rust and WebSockets. The server handles all physics calculations, while the browser client renders the simulation and provides real-time parameter controls.
 
+![60 arrows flocking around obstacles](docs/flocking.gif)
+
 ## Architecture
 
 - **Server** (Rust): Runs game loop at 60 FPS, calculates arrow physics, flocking, and obstacle avoidance
@@ -60,10 +62,12 @@ Arrows exhibit three classic flocking behaviors:
   - Cohesion (Distance & Strength)
 
 ### Physics System
+- Starts with a flock of 60 arrows, each with a random position, heading and speed and a color from a rainbow
 - Velocity and acceleration-based movement
 - Speed capped between 0 and 100
 - Arrows automatically point in their direction of movement
 - Edge wrapping: Arrows wrap around screen edges seamlessly
+- 1280×800 world that the canvas scales to fit any window size
 
 ### Real-time Updates
 - Server broadcasts game state at ~30 FPS to all connected clients
