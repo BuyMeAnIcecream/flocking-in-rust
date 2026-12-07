@@ -6,8 +6,8 @@ let ws = null;
 let gameState = {
     arrows: [],
     obstacles: [],
-    screenWidth: 800,
-    screenHeight: 600,
+    screenWidth: 1280,
+    screenHeight: 800,
     parameters: {
         max_speed: 5.0,
         obstacle_avoidance_distance: 100.0,
@@ -21,11 +21,22 @@ let gameState = {
     }
 };
 
-// Set canvas size
+// Match the canvas to the simulation size, then scale it to fill the space next to the controls
 function resizeCanvas() {
-    canvas.width = gameState.screenWidth;
-    canvas.height = gameState.screenHeight;
+    if (canvas.width !== gameState.screenWidth || canvas.height !== gameState.screenHeight) {
+        canvas.width = gameState.screenWidth;
+        canvas.height = gameState.screenHeight;
+    }
+    const container = document.getElementById('canvas-container');
+    const scale = Math.min(
+        container.clientWidth / canvas.width,
+        container.clientHeight / canvas.height
+    );
+    canvas.style.width = `${Math.floor(canvas.width * scale)}px`;
+    canvas.style.height = `${Math.floor(canvas.height * scale)}px`;
 }
+
+window.addEventListener('resize', resizeCanvas);
 
 // Connect to WebSocket
 function connect() {
@@ -76,8 +87,9 @@ canvas.addEventListener('click', (e) => {
     if (!ws || ws.readyState !== WebSocket.OPEN) return;
     
     const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    // Convert from on-screen pixels to simulation coordinates
+    const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (canvas.height / rect.height);
     
     const message = {
         type: 'CreateObstacle',

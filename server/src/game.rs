@@ -1,6 +1,24 @@
 use crate::arrow::{Arrow, NeighborData, Obstacle};
 use flocking_shared::messages::{Vec2, Color, ArrowState, ObstacleState, FlockingParameters};
 
+/// How many arrows the flock starts with.
+const ARROW_COUNT: usize = 60;
+
+/// Fully saturated color for a hue in 0..1.
+fn hue_to_color(hue: f32) -> Color {
+    let h = hue * 6.0;
+    let x = 1.0 - ((h % 2.0) - 1.0).abs();
+    let (r, g, b) = match h as u32 {
+        0 => (1.0, x, 0.0),
+        1 => (x, 1.0, 0.0),
+        2 => (0.0, 1.0, x),
+        3 => (0.0, x, 1.0),
+        4 => (x, 0.0, 1.0),
+        _ => (1.0, 0.0, x),
+    };
+    Color::new(r, g, b, 1.0)
+}
+
 pub struct Game {
     pub arrows: Vec<Arrow>,
     pub obstacles: Vec<Obstacle>,
@@ -11,45 +29,32 @@ pub struct Game {
 
 impl Game {
     pub fn new(screen_width: f32, screen_height: f32) -> Self {
-        let mut arrows = Vec::new();
-        
-        // Create initial arrows
-        arrows.push(Arrow::new(
-            Vec2::new(0.0, 50.0),
-            Vec2::new(20.0, 0.0),
-            Vec2::new(0.1, 0.0),
-            40.0,
-            Color::new(1.0, 0.0, 0.0, 1.0), // RED
-        ));
-        arrows.push(Arrow::new(
-            Vec2::new(0.0, 120.0),
-            Vec2::new(30.0, 5.0),
-            Vec2::new(0.0, 0.05),
-            50.0,
-            Color::new(0.0, 0.0, 1.0, 1.0), // BLUE
-        ));
-        arrows.push(Arrow::new(
-            Vec2::new(0.0, 200.0),
-            Vec2::new(15.0, -3.0),
-            Vec2::new(0.15, 0.0),
-            35.0,
-            Color::new(0.0, 1.0, 0.0, 1.0), // GREEN
-        ));
-        arrows.push(Arrow::new(
-            Vec2::new(0.0, 280.0),
-            Vec2::new(25.0, 2.0),
-            Vec2::new(-0.05, 0.1),
-            45.0,
-            Color::new(1.0, 1.0, 0.0, 1.0), // YELLOW
-        ));
-        arrows.push(Arrow::new(
-            Vec2::new(0.0, 360.0),
-            Vec2::new(18.0, -5.0),
-            Vec2::new(0.2, -0.1),
-            55.0,
-            Color::new(1.0, 0.0, 1.0, 1.0), // MAGENTA
-        ));
-        
+        // Spread a flock across the screen with varied headings and a rainbow of colors.
+        // A small deterministic generator keeps the start reproducible without extra crates.
+        let mut seed: u32 = 0x9E37_79B9;
+        let mut next = move || {
+            seed ^= seed << 13;
+            seed ^= seed >> 17;
+            seed ^= seed << 5;
+            (seed as f32) / (u32::MAX as f32)
+        };
+
+        let mut arrows = Vec::with_capacity(ARROW_COUNT);
+        for i in 0..ARROW_COUNT {
+            let position = Vec2::new(next() * screen_width, next() * screen_height);
+            let heading = next() * std::f32::consts::TAU;
+            let speed = 2.0 + next() * 2.0;
+            let velocity = Vec2::new(heading.cos() * speed, heading.sin() * speed);
+            let hue = i as f32 / ARROW_COUNT as f32;
+            arrows.push(Arrow::new(
+                position,
+                velocity,
+                Vec2::new(0.0, 0.0),
+                14.0 + next() * 6.0,
+                hue_to_color(hue),
+            ));
+        }
+
         Game {
             arrows,
             obstacles: Vec::new(),

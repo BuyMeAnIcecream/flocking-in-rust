@@ -14,8 +14,8 @@ mod game;
 use flocking_shared::messages::{ClientMessage, ServerMessage};
 use game::Game;
 
-const SCREEN_WIDTH: f32 = 800.0;
-const SCREEN_HEIGHT: f32 = 600.0;
+const SCREEN_WIDTH: f32 = 1280.0;
+const SCREEN_HEIGHT: f32 = 800.0;
 const UPDATE_RATE: u64 = 16; // ~60 FPS
 
 type GameState = Arc<RwLock<Game>>;

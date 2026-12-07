@@ -15,6 +15,12 @@
         }
         #canvas-container {
             position: relative;
+            flex: 1;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
         }
         #canvas {
             border: 1px solid #333;
@@ -37,6 +43,8 @@
             background: #2a2a2a;
             overflow-y: auto;
             max-height: 100vh;
+            box-sizing: border-box;
+            flex-shrink: 0;
         }
         .control-group {
             margin-bottom: 20px;
