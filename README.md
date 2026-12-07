@@ -102,6 +102,6 @@ The project is organized into three main components:
 2. **Client** (`client/`): HTML/JavaScript frontend for visualization and control
 3. **Shared** (`shared/`): Common message types used for client-server communication
 
-## License
+## See also
 
-This project is open source and available for learning and experimentation.
+[Flocking](https://github.com/BuyMeAnIcecream/Flocking) is the original 2017 C++ and SFML version of this simulation.
